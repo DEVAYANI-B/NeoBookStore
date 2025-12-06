@@ -1,7 +1,6 @@
 import main.java.com.examly.entity.*;
 import main.java.com.examly.service.*;
-import main.java.com.examly.util.*;
-import java.sql.*;
+
 import java.util.*;
 import main.java.com.examly.exception.*;
 
@@ -100,7 +99,7 @@ public class MainModule {
     public static void customerMenu(BookService bookService,CustomerService customerService,OrderService orderService,Scanner sc){
         
         Customer logc=null;
-        int logcid=0;
+       
         while(true){
             try{
 
@@ -132,7 +131,7 @@ public class MainModule {
                     String pass=sc.nextLine();
                     try{
                         logc=customerService.loginCustomer(lemail,pass);
-                        logcid=logc.getCustomerId();
+                        
                         System.out.println("Login successful");
                         copmenu(bookService,orderService,sc,logc);
                     }
@@ -178,7 +177,7 @@ public class MainModule {
                 case 1:
                     List<Book> ll=bookService.getAllBooks();
                     for(Book bb: ll){
-                        System.out.println(bb.getBookId()+"|"+bb.getTitle()+"|"+bb.getPrice());
+                        System.out.println(bb.getBookId()+"|"+bb.getTitle()+"|"+bb.getPrice()+"|"+bb.getQuantity());
                     }
                     break;
                 case 2:

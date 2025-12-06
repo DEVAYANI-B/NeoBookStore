@@ -7,60 +7,66 @@ import main.java.com.examly.util.DBConnectionUtil;
 
 public class OrderServiceImpl implements OrderService{
     @Override
-    public boolean placeOrder(int cusid,int bookId,int quantity){  //customerid,bookid,requiredquantity will come
+    public boolean placeOrder(int customerId,int bookId,int quantity){
+
+
         try(Connection con=DBConnectionUtil.getConnection()){
-            String sql="SELECT price,quantity FROM books WHERE bookId=?";  //get stock and price of book
-            PreparedStatement ps=con.prepareStatement(sql);
-            ps.setInt(1,bookId);
-            ResultSet rs=ps.executeQuery();
-            //Book not found
-            if(!rs.next()){
-                System.out.println("Book not found");
-                return false;
-            }
-            double price=rs.getDouble("price");
-            int stock=rs.getInt("quantity");
+        String sql="SELECT price,quantity FROM books WHERE bookId=?";
 
-            //
-            if(quantity>stock){
-                 System.out.println("Insufficient quantity");
-                return false;
-            }
-            double totamt=price*quantity; //calc totamt
-            String isql="INSERT INTO orders(customerId,totalamt) VALUES(?,?)";  //insert into order table
+        PreparedStatement ps=con.prepareStatement(sql);
+        ps.setInt(1,bookId);
+        ResultSet rs=ps.executeQuery();
+        if(!rs.next()){
+            System.out.println("Book Not Found");
+            return false;
+        }
+        double price=rs.getDouble("price");
+        int stock=rs.getInt("quantity");
+        if(stock<quantity){
+            System.out.println("Insufficient Quantity");
+            return false;
+        }
+        double tot=quantity*price;
 
-            PreparedStatement ps1=con.prepareStatement(isql,Statement.RETURN_GENERATED_KEYS);
-            ps1.setInt(1,cusid);
-            ps1.setDouble(2,totamt);
-            
-            ps1.executeUpdate();
-            ResultSet rs1=ps1.getGeneratedKeys();  
-            rs1.next();
-            int orderId=rs1.getInt(1);
+        String isql="INSERT INTO orders(customerId,totalamt) VALUES(?,?)";
+        PreparedStatement ps1=con.prepareStatement(isql,Statement.RETURN_GENERATED_KEYS);
+        
+        ps1.setInt(1,customerId);
+        ps1.setDouble(2,tot);
+        ps1.executeUpdate();
 
-            String sql2="INSERT INTO orderitems(orderId,bookId,quantity,priceatp) VALUES(?,?,?,?)";
+        ResultSet rs1=ps1.getGeneratedKeys();
+        rs1.next();
+        int ordId=rs1.getInt(1);
 
-            PreparedStatement ps2 =con.prepareStatement(sql2);
-            ps2.setInt(1,orderId);
-            ps2.setInt(2,bookId);
-            ps2.setInt(3,quantity);
-            ps2.setDouble(4,price);
-            ps2.executeUpdate();
+        String sql2="INSERT INTO orderitems(orderId,bookId,quantity,priceatp) VALUES(?,?,?,?)";
 
-            String usql="UPDATE books SET quantity=quantity-? WHERE bookId=?";
+        PreparedStatement ps2=con.prepareStatement(sql2);
+        ps2.setInt(1,ordId);
+        ps2.setInt(2,bookId);
+        ps2.setInt(3,quantity);
+        ps2.setDouble(4,price);
+        ps2.executeUpdate();
 
-            PreparedStatement ps3=con.prepareStatement(usql);
-            ps3.setInt(1,quantity);
-            ps3.setInt(2,bookId);
-            ps3.executeUpdate();
+        String usql="UPDATE books SET quantity=quantity-? WHERE bookId=?";
 
-            return true;         
+        PreparedStatement ps3=con.prepareStatement(usql);
+        ps3.setInt(1,quantity);
+        ps3.setInt(2,bookId);
+        ps3.executeUpdate();
+        return true;
+
+       
         }
         catch(SQLException e){
             e.printStackTrace();
-            return false;
+            
         }
+        return false;
+
+        
     }
+    
     @Override
     public List<Order> getOrderByCustomer(int customerId){
         String sql="SELECT * FROM orders WHERE customerId=?";

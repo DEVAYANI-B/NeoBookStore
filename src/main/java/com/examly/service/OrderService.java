@@ -1,7 +1,7 @@
 package main.java.com.examly.service;
 
 import main.java.com.examly.entity.Order;
-import main.java.com.examly.entity.OrderItem;
+
 import java.util.List;
 
 public interface OrderService{
